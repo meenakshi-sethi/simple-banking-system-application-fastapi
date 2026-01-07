@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Banking System{% endblock %}</title>
+    <style>
+        /* Simple, clean styling for learning purposes */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin-bottom: 15px;
+        }
+        
+        /* Navigation */
+        nav {
+            margin-bottom: 20px;
+        }
+        
+        nav a {
+            color: #3498db;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+        
+        nav a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        .flash {
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        
+        .flash.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .flash.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Buttons and Links */
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            border: none;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #219a52;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #34495e;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Action links in tables */
+        .actions a,
+        .actions button {
+            margin-right: 8px;
+            font-size: 13px;
+        }
+        
+        /* Utility */
+        .text-muted {
+            color: #7f8c8d;
+        }
+        
+        .mt-20 {
+            margin-top: 20px;
+        }
+        
+        /* Loading state */
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // API base URL
+        const API_BASE = '/api/v1';
+        
+        // Show flash message
+        function showFlash(message, type = 'success') {
+            const container = document.querySelector('.flash-messages') || createFlashContainer();
+            const flash = document.createElement('div');
+            flash.className = `flash ${type}`;
+            flash.textContent = message;
+            container.appendChild(flash);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => flash.remove(), 5000);
+        }
+        
+        function createFlashContainer() {
+            const container = document.createElement('div');
+            container.className = 'flash-messages';
+            const nav = document.querySelector('nav');
+            nav.insertAdjacentElement('afterend', container);
+            return container;
+        }
+        
+        // Create account via API
+        async function createAccount(formData) {
+            const data = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                balance: parseFloat(formData.get('balance')),
+                phone_number: formData.get('phone_number') || null,
+                account_type: formData.get('account_type') || null
+            };
+            
+            const response = await fetch(`${API_BASE}/accounts`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail || 'Failed to create account');
+            }
+            
+            return response.json();
+        }
+        
+        // Update account via API
+        async function updateAccount(accountId, formData) {
+            const data = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                balance: parseFloat(formData.get('balance')),
+                phone_number: formData.get('phone_number') || null,
+                account_type: formData.get('account_type') || null
+            };
+            
+            const response = await fetch(`${API_BASE}/accounts/${accountId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            console.log("Hello Didi")
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail || 'Failed to update account');
+            }
+            
+            return response.json();
+        }
+        
+        // Delete account via API
+        async function deleteAccount(accountId) {
+            const response = await fetch(`${API_BASE}/accounts/${accountId}`, {
+                method: 'DELETE'
+            });
+            
+            if (!response.ok && response.status !== 204) {
+                const error = await response.json();
+                throw new Error(error.detail || 'Failed to delete account');
+            }
+            
+            return true;
+        }
+        
+        // Handle form submission
+        async function handleFormSubmit(event, action, accountId = null) {
+            event.preventDefault();
+            const form = event.target;
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            
+            try {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Processing...';
+                
+                const formData = new FormData(form);
+                
+                if (action === 'create') {
+                    await createAccount(formData);
+                    showFlash('Account created successfully!', 'success');
+                } else if (action === 'update') {
+                    await updateAccount(accountId, formData);
+                    showFlash('Account updated successfully!', 'success');
+                }
+                
+                // Redirect to home page
+                window.location.href = '/';
+            } catch (error) {
+                showFlash(error.message, 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
+            }
+        }
+        
+        // Handle delete action
+        async function handleDelete(event, accountId) {
+            event.preventDefault();
+            
+            if (!confirm('Are you sure you want to delete this account?')) {
+                return;
+            }
+            
+            const btn = event.target.closest('button');
+            const originalText = btn.textContent;
+            
+            try {
+                btn.disabled = true;
+                btn.textContent = 'Deleting...';
+                
+                await deleteAccount(accountId);
+                showFlash('Account deleted successfully!', 'success');
+                
+                // Remove the row from the table
+                const row = btn.closest('tr');
+                if (row) {
+                    row.remove();
+                }
+                
+                // Check if table is empty
+                const tbody = document.querySelector('tbody');
+                if (tbody && tbody.children.length === 0) {
+                    window.location.reload();
+                }
+            } catch (error) {
+                showFlash(error.message, 'error');
+                btn.disabled = false;
+                btn.textContent = originalText;
+            }
+        }
+    </script>
+    <div class="container">
+        <nav>
+            <a href="/">Home</a>
+            <a href="/ui/accounts/new">New Account</a>
+        </nav>
+        
+        {% if messages %}
+        <div class="flash-messages">
+            {% for message in messages %}
+            <div class="flash {{ message.type }}">{{ message.text }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

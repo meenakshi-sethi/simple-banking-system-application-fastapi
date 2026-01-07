@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Accounts - Banking System{% endblock %}
+
+{% block content %}
+<h1>Bank Accounts</h1>
+
+<div class="mt-20">
+    <a href="/ui/accounts/new" class="btn btn-success">+ Create New Account</a>
+</div>
+
+{% if accounts %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Balance</th>
+            <th>Phone</th>
+            <th>Type</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for account in accounts %}
+        <tr>
+            <td>{{ account.id }}</td>
+            <td>{{ account.name }}</td>
+            <td>{{ account.email }}</td>
+            <td>${{ "%.2f"|format(account.balance) }}</td>
+            <td>{{ account.phone_number or '-' }}</td>
+            <td>{{ account.account_type or '-' }}</td>
+            <td class="actions">
+                <a href="/ui/accounts/{{ account.id }}/edit" class="btn btn-primary">Edit</a>
+                <button type="button" class="btn btn-danger" onclick="handleDelete(event, {{ account.id }})">Delete</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted mt-20">No accounts found. Create one to get started!</p>
+{% endif %}
+{% endblock %}

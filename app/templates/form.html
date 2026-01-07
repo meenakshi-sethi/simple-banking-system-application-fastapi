@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit' if account else 'New' }} Account - Banking System{% endblock %}
+
+{% block content %}
+<h1>{{ 'Edit Account' if account else 'Create New Account' }}</h1>
+
+<form id="accountForm" onsubmit="handleFormSubmit(event, '{{ 'update' if account else 'create' }}'{{ ', ' ~ account.id if account else '' }})">
+    <div class="form-group">
+        <label for="name">Name *</label>
+        <input type="text" id="name" name="name" required 
+               value="{{ account.name if account else '' }}" 
+               placeholder="Enter account holder name">
+    </div>
+    
+    <div class="form-group">
+        <label for="email">Email *</label>
+        <input type="email" id="email" name="email" required 
+               value="{{ account.email if account else '' }}" 
+               placeholder="Enter email address">
+    </div>
+    
+    <div class="form-group">
+        <label for="balance">Balance *</label>
+        <input type="number" id="balance" name="balance" step="0.01" min="0" required 
+               value="{{ account.balance if account else '0.00' }}" 
+               placeholder="Enter balance">
+    </div>
+    
+    <div class="form-group">
+        <label for="phone_number">Phone Number</label>
+        <input type="text" id="phone_number" name="phone_number" 
+               value="{{ account.phone_number if account and account.phone_number else '' }}" 
+               placeholder="Enter phone number (optional)">
+    </div>
+    
+    <div class="form-group">
+        <label for="account_type">Account Type</label>
+        <select id="account_type" name="account_type">
+            <option value="">-- Select Type (optional) --</option>
+            <option value="checking" {{ 'selected' if account and account.account_type == 'checking' else '' }}>Checking</option>
+            <option value="savings" {{ 'selected' if account and account.account_type == 'savings' else '' }}>Savings</option>
+            <option value="business" {{ 'selected' if account and account.account_type == 'business' else '' }}>Business</option>
+        </select>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-success">
+            {{ 'Update Account' if account else 'Create Account' }}
+        </button>
+        <a href="/" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}
