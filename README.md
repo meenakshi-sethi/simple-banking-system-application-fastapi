@@ -45,6 +45,21 @@ uvicorn app.main:app --reload
 curl http://localhost:8000/health
 ```
 
+## Running Tests
+
+```bash
+# Install test dependencies (adds pytest, hypothesis, httpx on top of requirements.txt)
+pip install -r requirements-dev.txt
+
+# Model validation tests (no database required)
+pytest tests/test_models.py -v
+
+# Full suite, including API property tests (requires the database - run ./setup.sh first)
+pytest tests/ -v
+```
+
+The API tests (`tests/test_api.py`) clear the accounts table before and after each test, and are skipped automatically if PostgreSQL isn't reachable.
+
 ## API Endpoints
 
 | Method | Endpoint | Description |

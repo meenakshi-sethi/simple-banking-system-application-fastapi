@@ -20,15 +20,16 @@ This implementation plan builds a simple Banking System for teaching REST API co
   - [x] 2.2 Create `data/dml.sql` with sample account data (2-3 example accounts)
     - _Requirements: 1.2_
 
-- [-] 3. Implement Pydantic data models
+- [x] 3. Implement Pydantic data models
   - [x] 3.1 Create `app/models.py` with AccountBase, AccountCreate, AccountUpdate, and Account models
     - Include EmailStr validation for email field
     - Define required fields (name, email, balance) and optional fields (phone_number, account_type)
     - _Requirements: 2.1, 2.2, 2.3_
-  - [ ]* 3.2 Write property test for Account model validation
+  - [x]* 3.2 Write property test for Account model validation
     - **Property 1: Account Model Validation**
     - **Property 2: Email Format Validation**
     - **Validates: Requirements 2.1, 2.2, 2.3**
+    - Implemented in `tests/test_models.py` using Hypothesis
 
 - [x] 4. Implement database layer
   - [x] 4.1 Create `app/database.py` with connection pool and CRUD functions
@@ -50,7 +51,7 @@ This implementation plan builds a simple Banking System for teaching REST API co
     - Return proper status codes: 201 Created, 204 No Content, 404 Not Found
     - Ensure DELETE returns 204 (no body) instead of JSON message
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 7.1_
-  - [ ]* 5.2 Write property tests for API CRUD operations
+  - [x]* 5.2 Write property tests for API CRUD operations
     - **Property 3: Create-Read Round Trip**
     - **Property 4: Update Round Trip**
     - **Property 5: Delete Removes Account**
@@ -58,6 +59,7 @@ This implementation plan builds a simple Banking System for teaching REST API co
     - **Property 7: List Returns All Accounts**
     - **Property 8: Teardown Clears All Data**
     - **Validates: Requirements 3.1-3.10, 7.1**
+    - Implemented in `tests/test_api.py` using Hypothesis + FastAPI TestClient (requires a running database, see `./setup.sh`)
 
 - [x] 6. Checkpoint - Verify API works
   - Ensure all API endpoints work correctly
